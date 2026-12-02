@@ -77,10 +77,10 @@ fig, axs = plt.subplots(2, 1, figsize=(12,6))
 
 axs[0].plot(intermediate_ts, marker="o", linewidth=0, color="tab:blue")
 axs[0].plot(final_ts, color="tab:blue")
-axs[0].title("Full simulation")
+axs[0].set_title("Full simulation")
 
 axs[1].plot(final_ts, color="tab:blue")
-axs[1].title(f"Last {len(final_ts.year)} years")
+axs[1].set_title(f"Last {len(final_ts.year)} years")
 
 for ax in axs:
     ax.grid()
