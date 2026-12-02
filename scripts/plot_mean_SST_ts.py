@@ -68,6 +68,10 @@ def transform_into_yearly_SST_ts(ds: xr.Dataset) -> xr.DataArray:
 final_ts = transform_into_yearly_SST_ts(final_ds)
 intermediate_ts = transform_into_yearly_SST_ts(intermediate_ds)
 
+final_ts.to_zarr(output_dir / "final_ts.zarr")
+intermediate_ts.to_zarr(output_dir / "intermediate_ts.zarr")
+
+
 # Plotting
 fig, axs = plt.subplots(2, 1, figsize=(12,6))
 
@@ -82,3 +86,13 @@ for ax in axs:
     ax.grid()
     ax.set_xlabel("Year")
     ax.set_xylabel("Mean SST (°C)")
+
+fig.text(
+    0.5, 0.01,  # x, y position (0.5 is center, 0.01 is near the bottom)
+    f"Source files: {args.input_path}, {args.intermediate_path}",
+    ha='center',  # Horizontal alignment
+    fontsize=8,
+    style='italic'
+)
+
+fig.savefig(output_dir / "Mean_SST_timeseries.png")
