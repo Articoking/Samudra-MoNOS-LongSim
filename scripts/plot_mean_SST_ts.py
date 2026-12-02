@@ -39,7 +39,7 @@ try:
         consolidated=False,
         )
 except FileNotFoundError:
-    print(f"Invalid input file: {args.input_file}")
+    print(f"Invalid input files: \n\t{args.input_file}\n\t{args.intermediate_file}")
     exit(1)
 
 def transform_into_yearly_SST_ts(ds: xr.Dataset) -> xr.DataArray:
@@ -65,31 +65,39 @@ def transform_into_yearly_SST_ts(ds: xr.Dataset) -> xr.DataArray:
 
 
 # Calculate timeseries
-final_ts = transform_into_yearly_SST_ts(final_ds)
-intermediate_ts = transform_into_yearly_SST_ts(intermediate_ds)
+final_ts_path = output_dir / "final_ts.zarr"
+intermediate_ts_path  = output_dir / "intermediate_ts.zarr"
 
-final_ts.to_zarr(output_dir / "final_ts.zarr")
-intermediate_ts.to_zarr(output_dir / "intermediate_ts.zarr")
+if not final_ts_path.exists() and not intermediate_ts_path.exists():
+    final_ts = transform_into_yearly_SST_ts(final_ds)
+    intermediate_ts = transform_into_yearly_SST_ts(intermediate_ds)
+
+    final_ts.to_zarr(final_ts_path)
+    intermediate_ts.to_zarr(intermediate_ts_path)
+
+else:
+    final_ts = xr.open_dataarray(final_ts_path)
+    intermediate_ts = xr.open_dataarray(intermediate_ts_path)
 
 
 # Plotting
 fig, axs = plt.subplots(2, 1, figsize=(12,6))
 
-axs[0].plot(intermediate_ts, marker="o", linewidth=0, color="tab:blue")
-axs[0].plot(final_ts, color="tab:blue")
+axs[0].plot(intermediate_ts.year, intermediate_ts, marker="o", linewidth=0, color="tab:blue")
+axs[0].plot(final_ts.year, final_ts, color="tab:blue")
 axs[0].set_title("Full simulation")
 
-axs[1].plot(final_ts, color="tab:blue")
+axs[1].plot(final_ts.year, final_ts, color="tab:blue")
 axs[1].set_title(f"Last {len(final_ts.year)} years")
 
 for ax in axs:
     ax.grid()
     ax.set_xlabel("Year")
-    ax.set_xylabel("Mean SST (°C)")
+    ax.set_ylabel("Mean SST (°C)")
 
 fig.text(
     0.5, 0.01,  # x, y position (0.5 is center, 0.01 is near the bottom)
-    f"Source files: {args.input_path}, {args.intermediate_path}",
+    f"Source files: {args.input_file}, {args.intermediate_file}",
     ha='center',  # Horizontal alignment
     fontsize=8,
     style='italic'
