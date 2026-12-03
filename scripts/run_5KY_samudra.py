@@ -67,7 +67,7 @@ stepper = Stepper(
         autosave=True
     )
 
-# Step for a year
+# Simulation loop
 n_years = 5000
 n_total_steps = np.timedelta64(n_years * 365, "D") // (samudra.timestep * samudra.n_input_timesteps)
 current_states = [initial_cond, initial_cond_2]
