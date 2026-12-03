@@ -71,21 +71,38 @@ stepper = Stepper(
 n_years = 5000
 n_total_steps = np.timedelta64(n_years * 365, "D") // (samudra.timestep * samudra.n_input_timesteps)
 current_states = [initial_cond, initial_cond_2]
+start_year = current_states[-1].time.astype("datetime64[Y]").astype(int) + 1970
+final_year = start_year + n_years
+step_dt = samudra.timestep * samudra.n_input_timesteps
+
+
+def save_policy(year: int) -> tuple[Path, bool]:
+    """Return (output path, autosave) for a state in the given year."""
+    if year >= final_year - 100:
+        # Save the last 100 years always
+        return final_output_path, True
+    # Save a year every 25 years
+    return intermediate_output_path, bool(year % 25 == 0)
+
+
 print("Stepping...")
 for step_idx in range(n_total_steps):
+    # Decide where the state produced by this step goes *before* stepping
+    next_time = current_states[-1].time + step_dt
+    next_year = next_time.astype("datetime64[Y]").astype(int) + 1970
+    output_path, autosave = save_policy(next_year)
+
+    if output_path != writer.output_path:
+        # Flush everything buffered for the old file before switching
+        writer.to_zarr()
+        stepper.unsaved_steps = 0
+        writer.output_path = output_path
+    stepper.autosave = autosave
+
     current_states = stepper.step(
         current_state=current_states,
         forcing=forcing
     )
-
-    # Save a year every 25 years
-    year = current_states[-1].time.astype("datetime64[Y]").astype(int) + 1970
-    stepper.autosave = bool(year % 25 == 0)
-
-    # Save the last 100 years always
-    if step_idx >= (n_total_steps * 49 / 50):
-        writer.output_path = final_output_path
-        stepper.autosave = True
 
 # Final save
 print("Saving...")
