@@ -81,8 +81,8 @@ def save_policy(year: int) -> tuple[Path, bool]:
     if year >= final_year - 100:
         # Save the last 100 years always
         return final_output_path, True
-    # Save a year every 25 years
-    return intermediate_output_path, bool(year % 25 == 0)
+    # Save a year every 20 years
+    return intermediate_output_path, bool(year % 20 == 0)
 
 
 print("Stepping...")
